@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1, "id": "render_capture", "version": "1.0.0",
+  "name": "Render Capture", "description": "Save a framed world photograph and camera data.",
+  "environment": "client", "entrypoints": {"client":["dev.rendercapture.Commands"]},
+  "mixins":["render-capture.mixins.json"],
+  "depends":{"minecraft":"26.3","java":">=25","fabricloader":">=0.20.1","fabric-api":"*"}
+}

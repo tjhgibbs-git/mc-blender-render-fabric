@@ -1,0 +1,1 @@
+{"required":true,"package":"dev.rendercapture.mixin","compatibilityLevel":"JAVA_25","client":["FrameHook","GizmoHook","OutlineHook"],"injectors":{"defaultRequire":1}}

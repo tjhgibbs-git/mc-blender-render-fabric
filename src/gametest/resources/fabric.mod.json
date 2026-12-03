@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"render_capture_tests","version":"1","name":"Capture smoke test","environment":"client","entrypoints":{"fabric-client-gametest":["dev.rendercapture.SmokeTest"]}}
