@@ -31,15 +31,25 @@ Verified on 2026-12-03 with JDK 25.0.5, Gradle 9.8.2, Fabric Loader 0.20.1, Fabr
 | 1. Build | Passed. Produced the installable JAR for 26.3. |
 | 2. Launch | Passed in the Loom Fabric client, including entrypoints and mixin application. Launcher-profile installation remains a manual check. |
 | 3. PNG and JSON | Passed. The client executed the registered shot command twice. Java ImageIO decoded both PNGs and Gson parsed both metadata files. |
-| 4. Clean image | Both reference images were visually inspected and had no visible HUD, chat, crosshair or hotbar. Repeat with chat input and F3 explicitly open. |
-| 5. Active camera | First-person eye Y was −58.38 with feet at −60. Third-person spectator Z was −3.5 with player Z at +0.5. Check orbit and entity-following mods manually. |
-| 6. Reconstruct framing | Verified scalar FOV conversion and observed a 70° configured FOV with effective values near 70° and 76.79°. External renderer landmark alignment remains manual. |
-| 7. Bounds | Passed positive, negative and boundary unit cases. Runtime sample with five chunks gave radius 80 and inclusive X/Z limits [−80,95]. |
+| 4. Clean image | Passed. Both reference images had no visible HUD, chat, crosshair or hotbar. In a follow-up run F3 was enabled during capture: the PNG had no debug text and F3 was still on afterward. |
+| 5. Active camera | First-person eye Y was −58.38 with feet at −60. Third-person spectator Z was −3.5 with player Z at +0.5. Third-person front in creative flight and spectating a cow both passed. The cow capture's camera X was 3.5, matching the cow rather than the player. Orbit camera mods remain manual. |
+| 6. Reconstruct framing | Verified scalar FOV conversion and observed a 70° configured FOV with effective values near 70° and 76.79°. Projecting the four corners of a known test wall with the SCHEMA.md formula landed within 0.35–0.72 px of the corners in the PNG. |
+| 7. Bounds | Passed positive, negative and boundary unit cases. Runtime sample with five chunks gave radius 80 and inclusive X/Z limits [−80,95]. Nether Y limits [0,255] and a custom dimension's Y limits [−128,63] matched each dimension's buildable range. |
 | 8. Spectator | Passed in third-person spectator mode. |
-| 9. Resolution | Passed at 854×480 and 800×450. Each PNG matched its JSON dimensions. Ultrawide and portrait framing remain manual checks. |
+| 9. Resolution | Passed at 854×480, 800×450, ultrawide 1024×360 and portrait 360×640. Each PNG matched its JSON dimensions. |
 | 10. Duplicates | Passed. Both test and test_2 survived. Unit test also reserved a name against an existing incomplete directory. |
-| 11. Optional metadata | Capture passed with Iris and Distant Horizons absent, both optional fields null. Broken or incompatible optional mod versions remain manual checks. |
-| 12. World writes | Source review and capture paths confirm the mod writes under the game directory’s render-captures folder. Filesystem tracing remains manual. |
-| 13. Idle overhead | Idle hooks check request state. Matrix copies, GPU readback, JSON sampling and disk writes occur on capture. Frame-time benchmarking remains manual. |
+| 11. Optional metadata | With Iris and Distant Horizons absent, both optional fields were null. With Iris 1.11.7 and Complementary Reimagined r5.10, `shaderPack` named the pack. `lodSettings` stayed null with Distant Horizons 3.3.4, as documented (no adapter). Sodium 0.9.3 is incompatible with Iris 1.11.7 at load time, which is a Fabric Loader refusal unrelated to this mod. Iris was retested with Sodium 0.9.2. |
+| 12. World writes | Passed. A JFR `jdk.FileWrite` trace of one capture showed only `render-captures/<world>/trace/metadata.tmp` and `reference.png`, plus Minecraft's own log files. |
+| 13. Idle overhead | Over one 240-frame sample each on llvmpipe, frame time was median 16.8 ms / p95 21.9 ms with the mod and 15.1 ms / 24.4 ms without. The medians differ by more than the p95s do, in opposite directions, so the gap is within run-to-run noise. Repeat on real GPU hardware for a firm figure. |
 
-The development client tried OpenGL first and its Xvfb GLX visual was unavailable. Vulkan successfully rendered both reference frames. Interactive folder opening, teleport execution and modpack compatibility were not exercised by the automated run.
+The development client tried OpenGL first and its Xvfb GLX visual was unavailable. Vulkan successfully rendered every reference frame.
+
+### Follow-up manual checks (2026-12-03, disposable instances)
+
+- **Commands and storage.** Captures named `test`, `test_2` and `_CON` came from a repeated name and the Windows device name CON. `/render folder` printed the capture folder. With the capture folder read-only, the client reported `AccessDeniedException` and printed no success message. After write access was restored, the next shot saved normally.
+- **Permissions.** In a world with cheats disabled, capture still worked. The client's `/tp` was rejected by vanilla ("Unknown or incomplete command"), and the player stayed put.
+- **Leaving mid-capture.** Leaving the world with a shot pending printed "World changed or screenshot timed out." and wrote no shot.
+- **Prism modpack.** The full Prism `26.3` instance mod set, including Axiom and WorldEdit, loaded alongside the mod. The capture test passed. The release JAR is installed in that instance's `mods` folder, and its SHA-256 matches `build/libs/render-capture-1.0.0.jar`.
+- **Sodium, Iris, Distant Horizons.** The capture test passed with each mod individually and with all three together. In the combined run Distant Horizons logged `Close the existing render pass` twice. Both times DH was posting its own low-memory or GC warning to chat during Iris's shadow pass, with no Render Capture frames in the stack. Sodium's `lspci` exec failure is only its GPU probe on WSL.
+
+Still manual: an orbit or freecam camera mod, resizing during GPU readback, leaving the world back to the title screen with a pending request on real hardware, clicking the teleport suggestion in the shot list, and frame timing on a real GPU.
